@@ -188,7 +188,7 @@ body:has(.viewer-dialog[open]){overflow:hidden}
 @media(max-width:960px){:root{--nav-height:66px}.detail-story{column-gap:30px}.is-animated .hero-scene img{object-position:65%}}
 @media(max-width:650px){
   :root{--nav-height:64px}.hero-copy,.orbit-copy{z-index:1}
-  .hero-inner{min-height:610px}.hero-scene{height:52%;top:auto}
+  .hero-inner{min-height:610px}.hero-scene{height:52%;top:auto;mask-image:linear-gradient(to bottom,transparent,#000 24%)}
   .hero-scene::after{background:linear-gradient(180deg,#030612,transparent 38%)}
   .hero-scene img{object-position:80% 50%}
   .is-animated .hero-inner{align-items:flex-start}

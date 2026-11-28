@@ -49,7 +49,7 @@ function runChapter(section) {
     identity.inert = p <= .47;
     identity.setAttribute("aria-hidden", String(identity.inert));
     intro.setAttribute("aria-hidden", String(intro.inert));
-    cue.textContent = p > .7 ? "Scroll for products" : "Scroll to orbit";
+    cue.textContent = p > .7 ? "Scroll for products" : failed ? "Scroll to explore" : "Scroll to orbit";
   }
 
   function schedule() {

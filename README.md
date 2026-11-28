@@ -1,6 +1,6 @@
 # LunarithmAI
 
-The [LunarithmAI studio website](https://lunarithmai.github.io/) presents ZenFocus, LumiFace, FaceLogix, UFace, and FaceLogixPlus. Each page pairs an illustrated product scene with a rotatable 3D sculpture and links to the source repository.
+The [LunarithmAI studio website](https://lunarithmai.github.io/) presents ZenFocus, LumiFace, FaceLogix, UFace, and FaceLogixPlus. Scrolling the homepage moves the camera around the studio emblem. Each product page pairs its features with a scroll-driven Three.js sculpture, a drag-to-rotate viewer, and links to the source repository. Reduced-motion preferences switch the scroll scenes to still artwork.
 
 ## Run locally
 
