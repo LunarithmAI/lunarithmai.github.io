@@ -1,0 +1,126 @@
+[
+  {
+    "slug": "zenfocus",
+    "name": "ZenFocus",
+    "category": "Productivity",
+    "heading": "Make time for one task.",
+    "summary": "A Pomodoro workspace with AI task planning and built-in focus audio.",
+    "intro": "Turn a large goal into small tasks, pick one, and start a focus session with your choice of background audio.",
+    "liveUrl": "https://timer.nknorman.dpdns.org/",
+    "liveLabel": "Open ZenFocus",
+    "repositoryUrl": "https://github.com/LunarithmAI/ZenFocus",
+    "sourceUrl": "https://github.com/LunarithmAI/ZenFocus#readme",
+    "features": [
+      {
+        "label": "Task breakdown",
+        "description": "Use Gemini or an OpenAI-compatible provider to turn a goal into steps that fit a single session."
+      },
+      {
+        "label": "Flexible timers",
+        "description": "Set your focus time, break lengths, and the number of sessions before a longer pause."
+      },
+      {
+        "label": "Focus audio",
+        "description": "Play a selection from Spotify, YouTube, or SoundCloud alongside your timer."
+      }
+    ]
+  },
+  {
+    "slug": "lumiface",
+    "name": "LumiFace",
+    "category": "Personal care",
+    "heading": "Explore the details in a portrait.",
+    "summary": "A photo-based tool for cosmetic skin insights and personal styling ideas.",
+    "intro": "Upload a portrait to explore how Gemini describes your facial features and suggests styling ideas for you.",
+    "repositoryUrl": "https://github.com/LunarithmAI/LumifaceWeb",
+    "sourceUrl": "https://github.com/LunarithmAI/LumifaceWeb#readme",
+    "features": [
+      {
+        "label": "Photo upload",
+        "description": "Drag a portrait into the browser or select a file from your device."
+      },
+      {
+        "label": "Cosmetic insights",
+        "description": "View the model’s observations about skin appearance in radar and bar charts."
+      },
+      {
+        "label": "Styling suggestions",
+        "description": "Read styling tips alongside descriptions of features such as your face shape and jawline."
+      }
+    ]
+  },
+  {
+    "slug": "facelogix",
+    "name": "FaceLogix",
+    "category": "Attendance",
+    "heading": "Run attendance on your own infrastructure.",
+    "summary": "Self-hosted face-recognition check-ins, with liveness checks and attendance reporting.",
+    "intro": "Run face recognition on your own server, give each organization its own workspace, and track check-ins and check-outs.",
+    "projectUrl": "https://lunarithmai.github.io/FaceLogix/",
+    "projectLabel": "Visit project site",
+    "repositoryUrl": "https://github.com/LunarithmAI/FaceLogix",
+    "sourceUrl": "https://github.com/LunarithmAI/FaceLogix#readme",
+    "features": [
+      {
+        "label": "Verified check-ins",
+        "description": "Screen each check-in for liveness and image quality before recording attendance."
+      },
+      {
+        "label": "Bulk enrollment",
+        "description": "Preview a roster and its photos together, then resolve any matches before importing."
+      },
+      {
+        "label": "Attendance reports",
+        "description": "Review attendance by organization and export records as a CSV file."
+      }
+    ]
+  },
+  {
+    "slug": "uface",
+    "name": "UFace",
+    "category": "Personal care",
+    "heading": "Build a grooming routine that fits.",
+    "summary": "Photo-based grooming advice with on-device measurements and a personal routine.",
+    "intro": "Choose a grooming goal, review measurements from your own photo, and decide whether to ask Gemini for a routine that fits your time and budget.",
+    "repositoryUrl": "https://github.com/LunarithmAI/UFace",
+    "sourceUrl": "https://github.com/LunarithmAI/UFace#readme",
+    "features": [
+      {
+        "label": "Local photo checks",
+        "description": "Your browser measures proportions and checks the photo’s framing and lighting before you choose whether to share it."
+      },
+      {
+        "label": "Personal routines",
+        "description": "Get daily, weekly, or one-time suggestions for goals such as hair care or grooming facial hair."
+      },
+      {
+        "label": "Private progress",
+        "description": "Revisit saved reports and completed actions on your device, with photo storage as a separate choice."
+      }
+    ]
+  },
+  {
+    "slug": "facelogixplus",
+    "name": "FaceLogixPlus",
+    "category": "Attendance",
+    "heading": "Manage attendance across teams.",
+    "summary": "A FaceLogix variant with kiosk support, live attendance statistics, and CSV exports.",
+    "intro": "This FaceLogix fork brings facial check-ins, dedicated kiosk devices, and attendance reporting into a workspace for multiple organizations.",
+    "repositoryUrl": "https://github.com/LunarithmAI/FaceLogixPlus",
+    "sourceUrl": "https://github.com/LunarithmAI/FaceLogixPlus#readme",
+    "features": [
+      {
+        "label": "Kiosk support",
+        "description": "Manage dedicated devices where team members can check in and out."
+      },
+      {
+        "label": "Live dashboard",
+        "description": "Follow attendance statistics and reports as people check in."
+      },
+      {
+        "label": "CSV export",
+        "description": "Download attendance records for use in payroll and reporting workflows."
+      }
+    ]
+  }
+]

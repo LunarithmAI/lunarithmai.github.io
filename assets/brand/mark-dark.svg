@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+<title id="title">LunarithmAI</title>
+<defs>
+  <mask id="behind" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="white"/><path d="M43.5 6.6C28.8 10.2 19.9 21 21.6 33.2C23.2 44.2 33.5 49.1 44.6 45C50.2 42.8 55.3 38.1 58.7 32C56.9 47.1 45.5 57 31.8 57C17.6 57 8.5 46.3 9.6 33.2C10.7 19.3 24.2 7.2 43.5 6.6Z"/></mask>
+  <mask id="in-front" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="white"/><path transform="rotate(-23 32 35.4)" d="M1.4 35.4A30.6 6.6 0 0 0 62.6 35.4" fill="none" stroke="black" stroke-width="4.35"/></mask>
+</defs>
+<g mask="url(#behind)"><path d="M1.4 35.4A30.6 6.6 0 0 1 62.6 35.4" transform="rotate(-23 32 35.4)" fill="none" stroke="#6455AB" stroke-width="1.55"/></g>
+<g mask="url(#in-front)"><path fill="#1A1831" d="M43.5 6.6C28.8 10.2 19.9 21 21.6 33.2C23.2 44.2 33.5 49.1 44.6 45C50.2 42.8 55.3 38.1 58.7 32C56.9 47.1 45.5 57 31.8 57C17.6 57 8.5 46.3 9.6 33.2C10.7 19.3 24.2 7.2 43.5 6.6Z"/><path fill="#494560" d="M43.5 6.6C28.8 10.2 19.9 21 21.6 33.2C23.2 44.2 33.5 49.1 44.6 45C50.2 42.8 55.3 38.1 58.7 32C54.9 44 42.8 51.4 31.9 49.1C21.8 47.2 17.1 39.4 17.7 31.1C18.3 20.6 28.9 10.1 43.5 6.6Z"/></g>
+<path d="M1.4 35.4A30.6 6.6 0 0 0 62.6 35.4" transform="rotate(-23 32 35.4)" fill="none" stroke="#6455AB" stroke-width="1.65" stroke-linecap="round"/>
+<path transform="translate(-1.2 -4.7)" fill="#6455AB" d="M39 15.9C39.9 20.6 40.9 21.8 45.1 22.7C40.8 23.6 39.8 24.7 39 29.5C38.1 24.7 37.1 23.6 32.9 22.7C37.1 21.8 38.1 20.6 39 15.9Z"/>
+
+</svg>
