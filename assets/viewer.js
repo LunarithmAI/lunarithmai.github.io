@@ -70,40 +70,87 @@ function parametricGeometry(rows, columns, sample) {
   return geometry;
 }
 
-function crescent() {
-  const object = new THREE.Group();
-  const tip = vec(0.52, 1.56), horn = vec(1.33, -0.65);
-  const outer = new THREE.CubicBezierCurve3(tip, vec(-2.10, 1.10), vec(-1.72, -2.42), horn);
-  const inner = new THREE.CubicBezierCurve3(tip, vec(-0.94, 0.92), vec(-0.80, -1.70), horn);
-  const metal = surface(0xbfc7dd, 0.96, 0.225, {side: THREE.DoubleSide});
-  const body = parametricGeometry(94, 40, (u, v) => {
-    const out = outer.getPoint(u), inside = inner.getPoint(u), angle = TAU * v;
-    const point = out.lerp(inside, 0.5 + 0.5 * Math.cos(angle));
-    point.z = 0.32 * Math.pow(Math.sin(Math.PI * u), 0.84) * Math.sin(angle);
-    return point;
+// Object-space noise keeps the printed lunar surface attached to the sphere
+// while the light and the stippled edge of the shadow follow the viewer.
+function lunarSurface() {
+  return new THREE.ShaderMaterial({
+    uniforms: { vermilion: { value: new THREE.Color(0xff5526) } },
+    vertexShader: `
+      varying vec3 point;
+      varying vec3 facing;
+      void main() {
+        point = normal;
+        facing = normalMatrix * normal;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 vermilion;
+      varying vec3 point;
+      varying vec3 facing;
+
+      float hash(vec3 p) {
+        p = fract(p * .1031);
+        p += dot(p, p.yzx + 33.33);
+        return fract((p.x + p.y) * p.z);
+      }
+      float noise3(vec3 p) {
+        vec3 b = floor(p), f = smoothstep(0., 1., fract(p));
+        vec3 x = vec3(1., 0., 0.), y = x.zxy, z = x.yzx;
+        return mix(
+          mix(mix(hash(b), hash(b + x), f.x), mix(hash(b + y), hash(b + x + y), f.x), f.y),
+          mix(mix(hash(b + z), hash(b + z + x), f.x), mix(hash(b + z + y), hash(b + 1.), f.x), f.y),
+          f.z);
+      }
+      void main() {
+        vec3 n = normalize(facing), p = normalize(point);
+        float light = dot(n, normalize(vec3(-.65, .75, .62)));
+        float grain = hash(floor(p * 178.));
+        float rock = .5 * noise3(p * 4.) + .26 * noise3(p * 11.)
+                   + .16 * noise3(p * 29.) + .08 * noise3(p * 71.);
+        float seas = smoothstep(.50, .71, rock + .11 * (grain - .5));
+        float shade = 1. - smoothstep(-.68, .67, light + .18 * (rock - .5));
+        vec3 color = mix(vermilion + vec3(.18, .10, .038) * pow(max(light, 0.), 4.),
+                         vec3(.23, .013, .004), shade);
+        color *= 1. - .40 * seas + .18 * (grain - .5);
+        color *= 1. - .70 * step(grain, .34 * shade * shade + .075 * seas);
+        gl_FragColor = vec4(color, 1.);
+        #include <colorspace_fragment>
+      }
+    `
   });
-  mesh(object, body, metal);
+}
+
+function planet() {
+  const object = new THREE.Group();
+  mesh(object, new THREE.SphereGeometry(1.19, 112, 80), lunarSurface());
+  const ink = surface(0x151515, 0.45, 0.52, {toneMapped: false});
   const orbit = new THREE.Group();
   orbit.name = 'Lunar orbit';
-  orbit.rotation.order = 'ZXY';
-  orbit.rotation.set(1.32, 0, 0.36, 'ZXY');
+  orbit.rotation.set(-1.34, 0, THREE.MathUtils.degToRad(27), 'ZXY');
   object.add(orbit);
-  const ring = surface(0xc1beff, 0.54, 0.20, { emissive: 0x6663d4, emissiveIntensity: 0.55 });
-  mesh(orbit, new THREE.TorusGeometry(1.81, 0.0115, 8, 160), ring);
-  const gem = mesh(orbit, new THREE.OctahedronGeometry(0.051), surface(0xf2eeff, 0.3, 0.1,
-    {emissive: 0xb4adff, emissiveIntensity: 0.6}), vec(1.74, 0.498));
-  gem.scale.set(1.1, 2.3, 0.9);
-  object.rotation.set(-0.08, -0.20, -0.06);
+  mesh(orbit, new THREE.TorusGeometry(1.81, 0.029, 16, 224), ink);
+
+  const star = new THREE.Shape();
+  star.moveTo(0, 0.246);
+  star.bezierCurveTo(0.026, 0.065, 0.051, 0.029, 0.216, 0);
+  star.bezierCurveTo(0.051, -0.029, 0.026, -0.065, 0, -0.246);
+  star.bezierCurveTo(-0.026, -0.065, -0.051, -0.029, -0.216, 0);
+  star.bezierCurveTo(-0.051, 0.029, -0.026, 0.065, 0, 0.246);
+  const sparkle = new THREE.ExtrudeGeometry(star, {
+    depth: 0.042, bevelSize: 0.009, bevelThickness: 0.016, bevelSegments: 4
+  });
+  mesh(object, sparkle, ink, vec(0.90, 1.28, -0.021));
   return object;
 }
 
 function pebbles() {
   const object = new THREE.Group();
   const stones = [
-    [1.20, 0.43, 0.81, 0.00, -0.73, 0x665f93, -0.08],
-    [0.91, 0.36, 0.70, -0.10, -0.04, 0xa198c9, 0.12],
-    [0.71, 0.325, 0.57, 0.09, 0.56, 0xc8afd7, -0.13],
-    [0.46, 0.24, 0.40, -0.06, 1.06, 0xe2cfe6, 0.1]
+    [1.20, 0.43, 0.81, 0.00, -0.98, 0x64539e, -0.08],
+    [0.91, 0.36, 0.70, -0.10, -0.10, 0x9680d8, 0.12],
+    [0.71, 0.325, 0.57, 0.09, 0.67, 0xad94fa, -0.13],
+    [0.46, 0.24, 0.40, -0.06, 1.32, 0xc9adfc, 0.1]
   ];
   for (const [w, h, d, x, y, color, tilt] of stones) {
     const geometry = new THREE.SphereGeometry(1, 48, 32);
@@ -135,18 +182,18 @@ function scanner() {
   const frame = surface(0x6194c4, 0.83, 0.22);
   roundedBlock(object, [1.82, 2.18, 0.36], 0.21, frame);
   roundedBlock(object, [1.68, 2.04, 0.08], 0.105,
-    surface(0x22466b, 0.71, 0.17), vec(0, 0, 0.195));
+    surface(0x16437a, 0.44, 0.35), vec(0, 0, 0.195));
   roundedBlock(object, [1.60, 1.95, 0.042], 0.12,
-    surface(0x72b8ed, 0.52, 0.12, {transparent: true, opacity: 0.44}), vec(0, 0, 0.257));
+    surface(0x449bf1, 0.42, 0.19, {transparent: true, opacity: 0.46}), vec(0, 0, 0.257));
   const ridge = surface(0xc5efff, 0.22, 0.25, {emissive: 0x70c8ff, emissiveIntensity: 0.94});
   for (let i = 1; i <= 12; i++) {
     const points = [], radius = i * 0.047;
-    const start = -1.5 + 0.27 * Math.sin(i * 0.62);
-    const end = Math.PI * 1.44 - ((i % 4) === 0 ? 0.5 : 0);
+    const start = -1.31 + 0.22 * Math.sin(i * 0.62);
+    const end = Math.PI * 1.37 - ((i % 4) === 0 ? 0.5 : 0);
     for (let j = 0; j <= 64; j++) {
       const t = start + (end - start) * j / 64;
-      const x = Math.cos(t) * radius + 0.065 * Math.sin(t * 2 + 0.2);
-      const y = Math.sin(t) * radius * 1.30 + 0.05 * Math.cos(t);
+      const y = Math.sin(t) * radius * 1.27;
+      const x = Math.cos(t) * radius + 0.09 * Math.sin(y * 5 + 0.2);
       points.push(vec(x, y, 0.294));
     }
     fineLine(object, points, ridge, 0.009);
@@ -158,48 +205,58 @@ function scanner() {
 function facePoint(latitude, longitude) {
   const phi = (latitude - 0.5) * Math.PI;
   const angle = (longitude - 0.5) * TAU;
-  const y = Math.sin(phi) * 1.30;
-  const jaw = 1 - 0.24 * Math.max(0, -y);
-  const x = 0.83 * Math.cos(phi) * Math.sin(angle) * jaw;
-  let z = 0.76 * Math.cos(phi) * Math.cos(angle);
-  const gaussian = (cx, cy, sx, sy) => Math.exp(-(((x - cx) / sx) ** 2 + ((y - cy) / sy) ** 2));
+  const y = Math.sin(phi) * 1.29;
+  const jaw = THREE.MathUtils.smoothstep(-y, 0.02, 1.18);
+  const x = 0.89 * Math.cos(phi) * Math.sin(angle) * (1 - 0.21 * jaw);
+  let z = 0.91 * Math.cos(phi) * Math.cos(angle) + 0.24 * jaw;
   if (Math.cos(angle) > 0) {
-    const feature =
-      0.20 * gaussian(0, 0.12, 0.12, 0.37) + 0.32 * gaussian(0, -0.08, 0.145, 0.12)
-      + 0.09 * gaussian(0.10, -0.13, 0.09, 0.07) + 0.09 * gaussian(-0.10, -0.13, 0.09, 0.07)
-      - 0.15 * gaussian(0.31, 0.20, 0.19, 0.095) - 0.15 * gaussian(-0.31, 0.20, 0.19, 0.095)
-      + 0.12 * gaussian(0.29, 0.34, 0.20, 0.09) + 0.12 * gaussian(-0.29, 0.34, 0.20, 0.09)
-      + 0.14 * gaussian(0.43, -0.10, 0.22, 0.23) + 0.14 * gaussian(-0.43, -0.10, 0.22, 0.23)
-      + 0.14 * gaussian(0, -0.39, 0.24, 0.065) + 0.14 * gaussian(0, -0.50, 0.22, 0.065)
-      + 0.19 * gaussian(0, -0.79, 0.29, 0.18);
-    z += feature * Math.pow(Math.cos(angle), 1.5);
+    // Mirror the relief across the nose and blend it away at the temples.
+    const side = Math.abs(x);
+    const relief = (cx, cy, sx, sy) => Math.exp(-(((side - cx) / sx) ** 2 + ((y - cy) / sy) ** 2));
+    const lid = 0.034 + 0.85 * (side - 0.32) ** 2 + 0.08 * (side - 0.32);
+    const eyes = -0.116 * relief(0.32, 0.095, 0.21, 0.14)
+      + 0.082 * relief(0.32, 0.071, 0.15, 0.075)
+      - 0.028 * relief(0.32, lid, 0.15, 0.014)
+      + 0.070 * relief(0.32, 0.24, 0.23, 0.092);
+    const nose = 0.124 * relief(0, -0.01, 0.107, 0.30)
+      + 0.173 * relief(0, -0.143, 0.117, 0.104)
+      + 0.077 * relief(0.124, -0.206, 0.074, 0.063)
+      - 0.041 * relief(0.082, -0.240, 0.041, 0.028);
+    const lips = 0.055 * relief(0, -0.48, 0.28, 0.22)
+      + 0.052 * relief(0.057, -0.448, 0.103, 0.041)
+      + 0.061 * relief(0, -0.553, 0.147, 0.054)
+      - 0.033 * relief(0, -0.5 + 0.28 * x * x, 0.19, 0.016);
+    const cheeks = 0.101 * relief(0.46, -0.132, 0.244, 0.217);
+    const chin = 0.149 * relief(0, -0.873, 0.26, 0.19);
+    z += (eyes + nose + lips + cheeks + chin) * Math.pow(Math.cos(angle), 1.5);
   } else {
-    z -= 0.10 * Math.cos(phi) ** 2;
+    z -= 0.1 * (Math.cos(angle) * Math.cos(phi)) ** 2;
   }
-  return vec(x, y, z);
+  // Ease the underside of the jaw toward the back of the head.
+  return vec(x, y + 0.25 * jaw * (1 - THREE.MathUtils.smoothstep(z, -0.14, 1)), z);
 }
 
 function face(wire) {
   const object = new THREE.Group();
-  const geometry = parametricGeometry(90, 128, facePoint);
-  const base = wire ? surface(0x15393e, 0.45, 0.36) : surface(0xd195af, 0.62, 0.31);
+  const geometry = parametricGeometry(212, 192, facePoint);
+  const base = wire ? surface(0x1b654a, 0.30, 0.46) : surface(0xff926c, 0.12, 0.52);
   base.side = THREE.DoubleSide;
   mesh(object, geometry, base);
   if (wire) {
-    const teal = new THREE.LineBasicMaterial({ color: 0x86eddb, transparent: true, opacity: 0.78 });
+    const teal = new THREE.LineBasicMaterial({ color: 0xb3ffd1, transparent: true, opacity: 0.78 });
     const lines = [];
     const append = (a, b) => { lines.push(...a.multiplyScalar(1.008).toArray(), ...b.multiplyScalar(1.008).toArray()); };
     for (let i = 1; i < 43; i++) {
       for (let j = 0; j < 124; j++) append(facePoint(i / 43, j / 124), facePoint(i / 43, (j + 1) / 124));
     }
-    for (let j = 0; j < 25; j++) {
-      for (let i = 0; i < 88; i++) append(facePoint(i / 88, j / 25), facePoint((i + 1) / 88, j / 25));
+    for (let j = 0; j < 28; j++) {
+      for (let i = 0; i < 212; i++) append(facePoint(i / 212, j / 28), facePoint((i + 1) / 212, j / 28));
     }
     const contours = new THREE.BufferGeometry();
     contours.setAttribute('position', new THREE.Float32BufferAttribute(lines, 3));
     object.add(new THREE.LineSegments(contours, teal));
   }
-  object.rotation.set(0.03, wire ? -0.43 : 0.86, wire ? -0.04 : 0.03);
+  object.rotation.set(0.03, wire ? -0.43 : -0.86, wire ? -0.04 : 0.03);
   return object;
 }
 
@@ -207,8 +264,8 @@ function cubes() {
   const object = new THREE.Group();
   const layout = [[-0.51,-0.51,-0.51], [0.51,-0.51,-0.51], [-0.51,-0.51,0.51],
     [0.51,-0.51,0.51], [-0.51,0.51,-0.51], [0.51,0.51,-0.51], [-0.51,0.51,0.51]];
-  const glass = surface(0x917be0, 0.47, 0.18, { transparent: true, opacity: 0.69 });
-  const core = surface(0xb4a1ff, 0.40, 0.35, {emissive: 0x5c388c, emissiveIntensity: 0.28});
+  const glass = surface(0xffbd24, 0.36, 0.23, { transparent: true, opacity: 0.76 });
+  const core = surface(0xffd552, 0.20, 0.35, {emissive: 0xd68009, emissiveIntensity: 0.32});
   const shell = new RoundedBoxGeometry(0.98, 0.98, 0.98, 4, 0.075);
   const inner = new RoundedBoxGeometry(0.48, 0.48, 0.48, 3, 0.065);
   for (const [x,y,z] of layout) {
@@ -220,7 +277,7 @@ function cubes() {
 }
 
 const models = {
-  lunarithm: crescent,
+  lunarithm: planet,
   zenfocus: pebbles,
   facelogix: scanner,
   lumiface: () => face(false),
@@ -238,7 +295,7 @@ export function buildStudio(scene, renderer, modelType) {
   scene.add(pivot);
   scene.add(new THREE.HemisphereLight(0xecedff, 0x36314c, 0.83));
   const key = new THREE.DirectionalLight(0xfff4f3, 2.15);
-  key.position.set(-3, 4, 5);
+  key.position.set(-3, 4, 3.5);
   scene.add(key);
   const rim = new THREE.DirectionalLight(0xa0acff, 1.5);
   rim.position.set(4, 1, -2);

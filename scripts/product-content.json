@@ -23,7 +23,10 @@
         "label": "Focus audio",
         "description": "Play a selection from Spotify, YouTube, or SoundCloud alongside your timer."
       }
-    ]
+    ],
+    "blurb": "Break down tasks and start a Pomodoro session with your favorite focus music.",
+    "alt": "Three smooth stones hover above rippling water in a violet landscape.",
+    "tint": "#c7b8fc"
   },
   {
     "slug": "lumiface",
@@ -47,7 +50,10 @@
         "label": "Styling suggestions",
         "description": "Read styling tips alongside descriptions of features such as your face shape and jawline."
       }
-    ]
+    ],
+    "blurb": "Explore your skin’s appearance and get styling suggestions from a single portrait.",
+    "alt": "A sculpted profile framed by a sun against a coral sky.",
+    "tint": "#f7b096"
   },
   {
     "slug": "facelogix",
@@ -73,7 +79,10 @@
         "label": "Attendance reports",
         "description": "Review attendance by organization and export records as a CSV file."
       }
-    ]
+    ],
+    "blurb": "Run face recognition check-ins and manage attendance on your own server.",
+    "alt": "A sculpted face with a blue wireframe inside a scan frame.",
+    "tint": "#95cefc"
   },
   {
     "slug": "uface",
@@ -97,7 +106,10 @@
         "label": "Private progress",
         "description": "Revisit saved reports and completed actions on your device, with photo storage as a separate choice."
       }
-    ]
+    ],
+    "blurb": "Measure facial proportions on your device and plan a personal grooming routine.",
+    "alt": "A classical sculpture reflected in a mirror under a green sky.",
+    "tint": "#b0e4c0"
   },
   {
     "slug": "facelogixplus",
@@ -121,6 +133,9 @@
         "label": "CSV export",
         "description": "Download attendance records for use in payroll and reporting workflows."
       }
-    ]
+    ],
+    "blurb": "Set up check-in kiosks and follow attendance across teams with live reports.",
+    "alt": "An assembly of stone cubes in a golden sky.",
+    "tint": "#fed579"
   }
 ]
